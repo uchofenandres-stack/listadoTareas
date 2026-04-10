@@ -1,0 +1,20 @@
+{
+  "siguiente_id": 4,
+  "tareas": [
+    {
+      "id": 1,
+      "texto": "Tarea1",
+      "hecho": true
+    },
+    {
+      "id": 2,
+      "texto": "Tarea2",
+      "hecho": true
+    },
+    {
+      "id": 3,
+      "texto": "Tarea3",
+      "hecho": true
+    }
+  ]
+}

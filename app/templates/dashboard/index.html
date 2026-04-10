@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Gestor Pro{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Dashboard</h1>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary" href="{{ url_for('tasks.index') }}">Volver a tareas</a>
+        <a class="btn btn-primary" href="{{ url_for('dashboard.tasks_csv') }}">Descargar CSV</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card kpi-card shadow-sm">
+            <div class="card-body">
+                <p class="text-muted mb-1">Total</p>
+                <h2 class="h4 mb-0">{{ metrics.total }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card kpi-card shadow-sm">
+            <div class="card-body">
+                <p class="text-muted mb-1">Pendientes</p>
+                <h2 class="h4 mb-0">{{ metrics.pending }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card kpi-card shadow-sm">
+            <div class="card-body">
+                <p class="text-muted mb-1">Completadas</p>
+                <h2 class="h4 mb-0">{{ metrics.done }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card kpi-card shadow-sm">
+            <div class="card-body">
+                <p class="text-muted mb-1">Tasa de cumplimiento</p>
+                <h2 class="h4 mb-0">{{ metrics.completion_rate }}%</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <strong>Tareas creadas por dia</strong>
+            </div>
+            <div class="card-body">
+                <canvas id="dailyChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <strong>Distribucion de estado</strong>
+            </div>
+            <div class="card-body">
+                <canvas id="statusChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+window.dashboardData = {
+    dailyLabels: {{ metrics.daily_created | map(attribute='day') | list | tojson }},
+    dailyCounts: {{ metrics.daily_created | map(attribute='count') | list | tojson }},
+    done: {{ metrics.done }},
+    pending: {{ metrics.pending }}
+};
+</script>
+{% endblock %}

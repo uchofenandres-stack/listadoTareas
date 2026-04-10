@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Tareas | Gestor Pro{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Tareas</h1>
+    <a class="btn btn-outline-primary" href="{{ url_for('dashboard.dashboard') }}">Ver dashboard</a>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form class="row g-2" action="{{ url_for('tasks.create_task') }}" method="post">
+            <div class="col-md-10">
+                <input class="form-control" type="text" name="texto_tarea" placeholder="Escribe una nueva tarea..." required maxlength="255">
+            </div>
+            <div class="col-md-2 d-grid">
+                <button class="btn btn-primary" type="submit">Agregar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<form class="row g-2 mb-4" method="get" action="{{ url_for('tasks.index') }}">
+    <div class="col-md-4">
+        <select class="form-select" name="status">
+            <option value="all" {% if status == "all" %}selected{% endif %}>Todas</option>
+            <option value="pending" {% if status == "pending" %}selected{% endif %}>Pendientes</option>
+            <option value="done" {% if status == "done" %}selected{% endif %}>Completadas</option>
+        </select>
+    </div>
+    <div class="col-md-6">
+        <input class="form-control" type="text" name="search" value="{{ search }}" placeholder="Buscar por texto...">
+    </div>
+    <div class="col-md-2 d-grid">
+        <button class="btn btn-outline-secondary" type="submit">Filtrar</button>
+    </div>
+</form>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Tarea</th>
+                    <th>Estado</th>
+                    <th>Creada</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for task in tasks %}
+                <tr>
+                    <td>#{{ task.id }}</td>
+                    <td>
+                        {% if task.hecho %}
+                            <span class="text-decoration-line-through">{{ task.texto }}</span>
+                        {% else %}
+                            {{ task.texto }}
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if task.hecho %}
+                            <span class="badge text-bg-success">Completada</span>
+                        {% else %}
+                            <span class="badge text-bg-warning">Pendiente</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ task.created_at.strftime("%Y-%m-%d %H:%M") }}</td>
+                    <td class="text-end">
+                        <div class="d-flex justify-content-end gap-2">
+                            {% if not task.hecho %}
+                            <form method="post" action="{{ url_for('tasks.complete_task', task_id=task.id) }}">
+                                <button class="btn btn-sm btn-success">Completar</button>
+                            </form>
+                            {% else %}
+                            <form method="post" action="{{ url_for('tasks.reopen_task', task_id=task.id) }}">
+                                <button class="btn btn-sm btn-secondary">Reabrir</button>
+                            </form>
+                            {% endif %}
+                            <button class="btn btn-sm btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#edit-{{ task.id }}">Editar</button>
+                            <form method="post" action="{{ url_for('tasks.delete_task', task_id=task.id) }}" onsubmit="return confirm('¿Eliminar tarea?');">
+                                <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="collapse-row">
+                    <td colspan="5" class="p-0 border-0">
+                        <div id="edit-{{ task.id }}" class="collapse p-3 bg-light">
+                            <form class="row g-2" method="post" action="{{ url_for('tasks.update_task', task_id=task.id) }}">
+                                <div class="col-md-10">
+                                    <input class="form-control" type="text" name="texto_tarea" value="{{ task.texto }}" required maxlength="255">
+                                </div>
+                                <div class="col-md-2 d-grid">
+                                    <button class="btn btn-primary btn-sm" type="submit">Guardar</button>
+                                </div>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center py-4 text-muted">No hay tareas para mostrar.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
